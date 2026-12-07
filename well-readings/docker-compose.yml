@@ -1,7 +1,7 @@
 services:
   well-readings:
     image: ghcr.io/ncbrandon/well-readings-app:latest
-    pull_policy: always
+    pull_policy: missing
     container_name: well-readings
     ports:
       - "8080:8080"
@@ -9,12 +9,20 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__DefaultConnection: ${WELL_READINGS_CONNECTION_STRING}
+      Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: "Warning"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     restart: unless-stopped
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
     networks:
       - wwtp-net
       - tunnel
+    volumes:
+      - /opt/well-readings/DataProtection-Keys:/root/.aspnet/DataProtection-Keys
 
 networks:
   wwtp-net:
